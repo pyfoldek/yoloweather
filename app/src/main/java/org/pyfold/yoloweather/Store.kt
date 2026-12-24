@@ -1,6 +1,7 @@
 package org.pyfold.yoloweather
 
 import android.content.Context
+import android.content.Intent
 import android.util.AtomicFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +17,7 @@ import java.security.SecureRandom
 
 /** The files of the app. Shared by the screens, the widget and the hourly job. */
 class Store private constructor(context: Context) {
+    private val app = context.applicationContext
     private val dir = File(context.filesDir, "weather").apply { mkdirs() }
     private val network = Mutex()
 
@@ -79,6 +81,10 @@ class Store private constructor(context: Context) {
                 val all = main.copy(voices = voices.await().orEmpty(), air = air.await())
                 // the place may have been removed meanwhile
                 if (settings.places.any { it.id == place.id }) write(file(place.id), Forecast.serializer(), all)
+                if (place.id == settings.chosen) app.sendBroadcast(
+                    // for the YoloAOD lock screen: the kind of weather and the time, never the place
+                    Intent("org.pyfold.yoloweather.NOW").setPackage("com.android.systemui").putExtra("code", all.now.code).putExtra("time", all.now.time),
+                )
                 all
             }
         }
