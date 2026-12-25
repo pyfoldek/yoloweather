@@ -1,5 +1,8 @@
 package org.pyfold.yoloweather
 
+import org.pyfold.yoloweather.design.DockPaint
+import org.pyfold.yoloweather.design.slab
+import org.pyfold.yoloweather.design.Wall
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.Canvas
@@ -82,7 +85,7 @@ fun Screens(ui: Ui, model: Model, doors: Doors) {
             ui.message.isNotEmpty(), Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp),
             enter = slideInVertically(Motion.move()) { -it * 2 } + fadeIn(), exit = scaleOut(Motion.move(), 0.9f) + fadeOut(),
         ) {
-            Box(Modifier.clip(LocalForm.current.shape(24)).background(MaterialTheme.colorScheme.inverseSurface).padding(horizontal = 22.dp, vertical = 16.dp)) {
+            Box(Modifier.slab(LocalForm.current.shape(24), MaterialTheme.colorScheme.inverseSurface).padding(horizontal = 22.dp, vertical = 16.dp)) {
                 Text(said, color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.titleSmall)
             }
         }
@@ -101,16 +104,16 @@ fun Frame(content: @Composable BoxScope.() -> Unit) {
 fun Dock(tab: Tab, onTab: (Tab) -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
-        Modifier.navigationBarsPadding().padding(bottom = 12.dp).clip(CircleShape).background(c.surfaceContainerHigh).padding(7.dp),
+        Modifier.navigationBarsPadding().padding(bottom = 12.dp).slab(CircleShape, DockPaint.back).padding(7.dp),
         Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
     ) {
         for (t in Tab.entries) {
             val on = t == tab
             val source = remember { MutableInteractionSource() }
-            val back by animateColorAsState(if (on) c.primary else c.surfaceContainerHigh, Motion.fade(), label = "back")
-            val ink by animateColorAsState(if (on) c.onPrimary else c.onSurfaceVariant, Motion.fade(), label = "ink")
+            val back by animateColorAsState(if (on) DockPaint.chosen else DockPaint.rest, Motion.fade(), label = "back")
+            val ink by animateColorAsState(DockPaint.ink(on), Motion.fade(), label = "ink")
             Row(
-                Modifier.springy(source, 0.92f).clip(CircleShape).background(back)
+                Modifier.springy(source, 0.92f).slab(CircleShape, back)
                     .clickable(source, null, role = Role.Tab) { onTab(t) }.semantics { contentDescription = t.title }
                     .height(56.dp).padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -126,7 +129,7 @@ fun Dock(tab: Tab, onTab: (Tab) -> Unit) {
 
 /** A list under a large title. */
 @Composable
-fun Page(title: String, back: (() -> Unit)? = null, actions: @Composable () -> Unit = {}, content: LazyListScope.() -> Unit) {
+fun Page(title: String, back: (() -> Unit)? = null, actions: @Composable () -> Unit = {}, content: LazyListScope.() -> Unit) = Wall(title) {
     val bars = WindowInsets.safeDrawing.asPaddingValues()
     LazyColumn(
         Modifier.fillMaxSize().imePadding(),
@@ -211,7 +214,7 @@ private fun DayMore(f: Forecast, s: Settings, d: Day) {
         )
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
             for (h in f.hours.filter { f.dayOf(it.time) == f.dayOf(d.time) && f.hourOf(it.time) % 2 == 0 }) {
-                Column(Modifier.clip(LocalForm.current.shape(20)).background(c.surfaceContainerHighest).padding(horizontal = 11.dp, vertical = 11.dp), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally) {
+                Column(Modifier.slab(LocalForm.current.shape(20), c.surfaceContainerHighest).padding(horizontal = 11.dp, vertical = 11.dp), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally) {
                     Text(f.clock(h.time), color = c.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                     WeatherIcon(h.code, h.day, 32.dp, phase = moon(h.time))
                     Text(s.degrees(h.temp), style = MaterialTheme.typography.titleSmall)

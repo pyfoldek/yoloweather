@@ -25,6 +25,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -38,7 +41,8 @@ import androidx.graphics.shapes.star
 object Figures {
     val names = listOf("flower" to "Цветок", "clover" to "Клевер", "cookie" to "Печенье", "sun" to "Солнце", "circle" to "Круг", "square" to "Квадрат")
 
-    private val made = HashMap<String, RoundedPolygon>()
+    // the widgets are drawn away from the main thread
+    private val made = java.util.concurrent.ConcurrentHashMap<String, RoundedPolygon>()
 
     operator fun get(name: String): RoundedPolygon = made.getOrPut(name) {
         when (name) {
@@ -97,6 +101,7 @@ fun FigureBox(
         null
     }
     val path = remember { Path() }
+    val line = LocalLine.current
     val source = remember { MutableInteractionSource() }
     var m = modifier.aspectRatio(1f)
     if (onClick != null) {
@@ -115,6 +120,10 @@ fun FigureBox(
             morph.into(path, progress.value, inner)
             path.translate(Offset((size.width - inner) / 2, (size.height - inner) / 2))
             drawPath(path, paint)
+            if (paint.alpha > 0.1f && !Design.material) {
+                val w = minOf(2.dp.toPx(), inner * 0.1f)
+                clipPath(path) { drawPath(path, line, style = Stroke(w * 2)) }
+            }
             drawContext.canvas.restore()
         },
         Alignment.Center,

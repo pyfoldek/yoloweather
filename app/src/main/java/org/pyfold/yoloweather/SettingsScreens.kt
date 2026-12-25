@@ -1,5 +1,7 @@
 package org.pyfold.yoloweather
 
+import org.pyfold.yoloweather.design.DesignGroup
+import org.pyfold.yoloweather.design.slab
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -64,6 +66,7 @@ fun LookScreen(ui: Ui, change: Change, doors: Doors, back: () -> Unit) {
     val c = MaterialTheme.colorScheme
     fun set(f: (Look) -> Look) = change { it.copy(look = f(it.look)) }
     Page("Вид", back) {
+        item { DesignGroup() }
         item {
             Group(title = "Цвет") {
                 Choice(listOf("own" to "Свой", "weather" to "По погоде", "wallpaper" to "Из обоев"), l.source) { v -> set { it.copy(source = v) } }
@@ -164,7 +167,7 @@ fun PrivacyScreen(ui: Ui, change: Change, back: () -> Unit, open: (String) -> Un
                 if (crowd != null) FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
                     crowd.points.forEachIndexed { i, p ->
                         val mine = i == crowd.real
-                        Text("%.2f, %.2f".format(java.util.Locale.US, p.first, p.second), Modifier.clip(CircleShape).background(if (mine) c.primary else c.surfaceContainerHighest).padding(horizontal = 14.dp, vertical = 9.dp), color = if (mine) c.onPrimary else c.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+                        Text("%.2f, %.2f".format(java.util.Locale.US, p.first, p.second), Modifier.slab(CircleShape, if (mine) c.primary else c.surfaceContainerHighest).padding(horizontal = 14.dp, vertical = 9.dp), color = if (mine) c.onPrimary else c.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -215,7 +218,7 @@ fun SentScreen(ui: Ui, clear: () -> Unit, back: () -> Unit) {
 fun AboutScreen(doors: Doors, back: () -> Unit) = Page("О приложении", back) {
     item {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-            Box(Modifier.size(112.dp).clip(LocalForm.current.shape(36)).background(Color(0xFF4F378B)), Alignment.Center) { WeatherIcon(2, true, 76.dp) }
+            Box(Modifier.size(112.dp).slab(LocalForm.current.shape(36), Color(0xFF4F378B)), Alignment.Center) { WeatherIcon(2, true, 76.dp) }
             Text("YoloWeather", style = MaterialTheme.typography.headlineSmall)
             Text(BuildConfig.VERSION_NAME, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

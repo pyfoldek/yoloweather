@@ -1,5 +1,6 @@
 package org.pyfold.yoloweather
 
+import org.pyfold.yoloweather.design.slab
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -301,7 +302,7 @@ private fun SoonCard(f: Forecast, time: Long) {
             Row(Modifier.fillMaxWidth().height(64.dp), Arrangement.spacedBy(5.dp), Alignment.Bottom) {
                 val top = f.soon.max().coerceAtLeast(0.6f)
                 for (v in f.soon) {
-                    Box(Modifier.weight(1f).height((10 + 54 * (v / top)).dp).clip(LocalForm.current.shape(9)).background(if (v >= 0.05f) c.primary else c.surfaceContainerHighest))
+                    Box(Modifier.weight(1f).height((10 + 54 * (v / top)).dp).slab(LocalForm.current.shape(9), if (v >= 0.05f) c.primary else c.surfaceContainerHighest))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.SpaceBetween) {
@@ -321,7 +322,7 @@ private fun WearCard(f: Forecast, s: Settings, time: Long, change: ((Settings) -
         if (more.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (m in more) Text(m, Modifier.clip(CircleShape).background(c.secondaryContainer).padding(horizontal = 16.dp, vertical = 10.dp), color = c.onSecondaryContainer, style = MaterialTheme.typography.titleSmall)
+                for (m in more) Text(m, Modifier.slab(CircleShape, c.secondaryContainer).padding(horizontal = 16.dp, vertical = 10.dp), color = c.onSecondaryContainer, style = MaterialTheme.typography.titleSmall)
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -368,7 +369,7 @@ private fun VoicesCard(f: Forecast, s: Settings, time: Long) {
         Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(16.dp)) {
             Net.models.forEachIndexed { i, m ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(11.dp).clip(CircleShape).background(inks[i]))
+                    Box(Modifier.size(11.dp).slab(CircleShape, inks[i]))
                     Text(m.second, color = c.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                 }
             }
@@ -417,7 +418,7 @@ private fun Fact(modifier: Modifier, title: String, value: String, text: String,
         Text(text, color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         if (level != null) {
             Spacer(Modifier.weight(1f).heightIn(min = 10.dp))
-            Box(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape).background(c.surfaceContainerHighest)) { Box(Modifier.fillMaxWidth(part).fillMaxHeight().clip(CircleShape).background(c.primary)) }
+            Box(Modifier.fillMaxWidth().height(9.dp).slab(CircleShape, c.surfaceContainerHighest)) { Box(Modifier.fillMaxWidth(part).fillMaxHeight().slab(CircleShape, c.primary)) }
         }
     }
 }
@@ -457,7 +458,7 @@ private fun SunCard(f: Forecast, time: Long) {
             Head(R.drawable.ic_sun, if (f.at(time).day) "Полярный день" else "Полярная ночь", "Солнце сегодня не пересекает горизонт")
         }
         Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth().clip(LocalForm.current.shape(20)).background(c.surfaceContainerHigh).padding(14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().slab(LocalForm.current.shape(20), c.surfaceContainerHigh).padding(14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             WeatherIcon(0, false, 40.dp, phase = phase)
             Text(moonWords(phase), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Text("${((1 - cos(phase * 2 * PI)) * 50).roundToInt()}% света", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
